@@ -37,6 +37,7 @@ export default function ItemCard({ item, action }: { item: Item; action?: ReactN
         <div className="min-w-0 flex-1">
           <p className={`truncate font-medium ${done ? 'text-muted line-through' : ''}`}>
             {item.pinned && '📌 '}
+            {item.archived && '🗄️ '}
             {item.title || <span className="text-muted">Untitled</span>}
           </p>
           {item.body && <p className="truncate text-sm text-muted">{plainSnippet(item.body)}</p>}

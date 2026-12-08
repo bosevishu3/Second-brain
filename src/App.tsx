@@ -4,6 +4,7 @@ import Inbox from './screens/Inbox'
 import Library from './screens/Library'
 import ItemPage from './screens/ItemPage'
 import Settings from './screens/Settings'
+import Search from './screens/Search'
 
 export default function App() {
   return (
@@ -12,6 +13,7 @@ export default function App() {
         <Route index element={<Inbox />} />
         <Route path="library" element={<Library />} />
         <Route path="item/:id" element={<ItemPage />} />
+        <Route path="search" element={<Search />} />
         <Route path="settings" element={<Settings />} />
       </Route>
     </Routes>
