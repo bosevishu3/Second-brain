@@ -44,10 +44,17 @@ export function useAutosave(initial: Item) {
     }
   }, [flush])
 
+  /** Updates the draft with changes that are ALREADY saved elsewhere (no extra save). */
+  const sync = useCallback((changes: Partial<Item>) => {
+    const next = { ...latest.current, ...changes } as Item
+    latest.current = next
+    setDraft(next)
+  }, [])
+
   const stop = useCallback(() => {
     disabled.current = true
     window.clearTimeout(timer.current)
   }, [])
 
-  return { draft, update, stop, latest }
+  return { draft, update, stop, latest, sync }
 }

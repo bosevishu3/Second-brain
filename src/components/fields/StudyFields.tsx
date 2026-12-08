@@ -1,5 +1,6 @@
 import type { Flashcard, Item, StudyItem } from '../../db/types'
 import { todayISO } from '../../lib/format'
+import { Link } from 'react-router-dom'
 import Field, { Card } from './Field'
 
 export default function StudyFields({ item, update }: { item: StudyItem; update: (c: Partial<Item>) => void }) {
@@ -12,8 +13,15 @@ export default function StudyFields({ item, update }: { item: StudyItem; update:
     update({ flashcards: [...cards, { q: '', a: '', nextReview: todayISO(), interval: 0, ease: 2.5 }] })
   }
 
+  const due = cards.filter((c) => c.nextReview <= todayISO() && c.q.trim()).length
+
   return (
     <Card>
+      {due > 0 && (
+        <Link to={`/review?item=${item.id}`} className="grid min-h-12 place-items-center rounded-xl bg-accent font-semibold text-accent-fg">
+          ▶ Review {due} due card{due === 1 ? '' : 's'}
+        </Link>
+      )}
       <Field label="Subject">
         <input
           value={item.subject}
@@ -37,7 +45,9 @@ export default function StudyFields({ item, update }: { item: StudyItem; update:
           {cards.map((card, i) => (
             <li key={i} className="rounded-xl bg-surface-2 p-2">
               <div className="flex items-center justify-between">
-                <span className="pl-1 text-xs text-muted">Card {i + 1}</span>
+                <span className="pl-1 text-xs text-muted">
+                  Card {i + 1} · {card.nextReview <= todayISO() ? 'due now' : `next ${card.nextReview}`}
+                </span>
                 <button
                   type="button"
                   aria-label={`Delete card ${i + 1}`}

@@ -74,3 +74,17 @@ body {
 .markdown code { background: var(--surface-2); padding: 0.1em 0.3em; border-radius: 0.3em; }
 .markdown pre { background: var(--surface-2); padding: 0.7em; border-radius: 0.5em; overflow-x: auto; }
 .markdown blockquote { border-left: 3px solid var(--line); padding-left: 0.8em; color: var(--muted); }
+
+/* Map pop-ups in the app's colours (Leaflet's default is a white box).
+   ".leaflet-container" in front makes these win over Leaflet's own styles, which load later. */
+.leaflet-container .leaflet-popup-content-wrapper,
+.leaflet-container .leaflet-popup-tip {
+  background: var(--surface);
+  color: var(--fg);
+}
+.leaflet-container .leaflet-popup-content a {
+  color: var(--accent);
+}
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--muted);
+}

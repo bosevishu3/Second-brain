@@ -12,10 +12,11 @@ import MusicFields from './fields/MusicFields'
 import BookFields from './fields/BookFields'
 import StudyFields from './fields/StudyFields'
 import PlanFields from './fields/PlanFields'
+import HabitFields from './fields/HabitFields'
 
 export default function ItemEditor({ initial }: { initial: Item }) {
   const navigate = useNavigate()
-  const { draft, update, stop, latest } = useAutosave(initial)
+  const { draft, update, stop, latest, sync } = useAutosave(initial)
 
   function changeType(type: ItemType) {
     // Keep all existing fields (so switching back loses nothing), add the new type's defaults.
@@ -69,6 +70,10 @@ export default function ItemEditor({ initial }: { initial: Item }) {
       {draft.type === 'book' && <BookFields item={draft} update={update} />}
       {draft.type === 'study' && <StudyFields item={draft} update={update} />}
       {draft.type === 'plan' && <PlanFields item={draft} update={update} />}
+      {draft.type === 'habit' && (
+        // the tick is already saved; just tell the draft without marking it "changed"
+        <HabitFields item={draft} onCheckin={(checkins) => sync({ checkins })} />
+      )}
 
       <BodyEditor value={draft.body} onChange={(body) => update({ body })} itemId={draft.id} />
 

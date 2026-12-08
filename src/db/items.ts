@@ -1,6 +1,9 @@
 import { db } from './db'
 import { newId } from '../lib/id'
-import type { BaseItem, Item, ItemType } from './types'
+import type { BaseItem, Item, ItemType, TaskItem } from './types'
+import { award, unaward } from './xp'
+import { dailyEvent, habitEvent, taskEvent } from '../lib/xp'
+import { isoDate } from '../lib/format'
 
 /** Builds a brand-new Item of the given type with sensible defaults. */
 export function makeItem(type: ItemType, title = '', body = ''): Item {
@@ -31,6 +34,8 @@ export function makeItem(type: ItemType, title = '', body = ''): Item {
       return { ...base, type, subject: '', flashcards: [] }
     case 'plan':
       return { ...base, type, goal: '', status: 'idea' }
+    case 'habit':
+      return { ...base, type, checkins: [] }
   }
 }
 
@@ -39,9 +44,23 @@ export async function addItem(item: Item) {
   return item.id
 }
 
-/** Saves the whole item, stamping updatedAt. */
+/** Saves the whole item, stamping updatedAt. Also gives/takes back XP where it applies. */
 export async function saveItem(item: Item) {
   await db.items.put({ ...item, updatedAt: Date.now() })
+  if (item.type === 'task') await syncTaskXp(item)
+  if (item.type === 'thought' && item.dailyDate && item.body.trim()) await award(dailyEvent(item.id, item.dailyDate))
+}
+
+/** Ticks a task done/not done from a list (with XP). */
+export async function setTaskDone(task: TaskItem, done: boolean) {
+  const doneAt = done ? Date.now() : undefined
+  await patchItem(task.id, { done, doneAt })
+  await syncTaskXp({ ...task, done, doneAt })
+}
+
+async function syncTaskXp(task: TaskItem) {
+  if (task.done) await award(taskEvent(task, isoDate(task.doneAt ?? Date.now())))
+  else await unaward(`task:${task.id}`)
 }
 
 /** Changes a few fields of an item. */
@@ -49,12 +68,24 @@ export async function patchItem(id: string, changes: Partial<BaseItem> & Record<
   await db.items.update(id, { ...changes, updatedAt: Date.now() } as never)
 }
 
-/** Deletes an item and all of its photos. */
+/** Deletes an item and all of its photos. Tasks of a deleted Plan are kept, just unlinked. */
 export async function deleteItem(id: string) {
+  // (XP already earned from this item is kept)
   await db.transaction('rw', db.items, db.photos, async () => {
     await db.photos.where('itemId').equals(id).delete()
+    await db.items
+      .filter((i) => i.type === 'task' && i.projectId === id)
+      .modify((t) => {
+        delete (t as { projectId?: string }).projectId
+      })
     await db.items.delete(id)
   })
+}
+
+/** Tasks that belong to a Plan. */
+export async function tasksOfPlan(planId: string) {
+  const all = await db.items.filter((i) => i.type === 'task' && i.projectId === planId).toArray()
+  return all.filter((t) => t.type === 'task').sort((a, b) => Number(a.done) - Number(b.done) || a.createdAt - b.createdAt)
 }
 
 /** Turns the first line of quick-capture text into a title, the rest into the body. */
@@ -77,5 +108,19 @@ export async function getOrCreateDailyNote(date: string): Promise<string> {
     const note = { ...makeItem('thought', date), dailyDate: date, tags: ['daily'], inbox: false }
     await db.items.add(note)
     return note.id
+  })
+}
+
+/** Ticks a habit off for a day, or un-ticks it if it was already ticked. Returns true if now ticked. */
+export async function toggleCheckin(id: string, date: string): Promise<boolean> {
+  return db.transaction('rw', db.items, db.events, async () => {
+    const habit = await db.items.get(id)
+    if (habit?.type !== 'habit') return false
+    const has = habit.checkins.includes(date)
+    const checkins = has ? habit.checkins.filter((d) => d !== date) : [...habit.checkins, date].sort()
+    await db.items.update(id, { checkins, updatedAt: Date.now() } as never)
+    if (has) await unaward(habitEvent(id, date).id)
+    else await award(habitEvent(id, date))
+    return !has
   })
 }

@@ -1,5 +1,6 @@
 import type { Item, Priority, TaskItem } from '../../db/types'
 import Field, { Card, DateInput, Segmented } from './Field'
+import PlanPicker from './PlanPicker'
 
 export default function TaskFields({ item, update }: { item: TaskItem; update: (c: Partial<Item>) => void }) {
   return (
@@ -8,7 +9,7 @@ export default function TaskFields({ item, update }: { item: TaskItem; update: (
         <input
           type="checkbox"
           checked={item.done}
-          onChange={(e) => update({ done: e.target.checked })}
+          onChange={(e) => update({ done: e.target.checked, doneAt: e.target.checked ? Date.now() : undefined })}
           className="h-6 w-6 accent-[var(--accent)]"
         />
         <span>{item.done ? 'Done' : 'Not done yet'}</span>
@@ -27,6 +28,7 @@ export default function TaskFields({ item, update }: { item: TaskItem; update: (
           ]}
         />
       </Field>
+      <PlanPicker value={item.projectId} onChange={(projectId) => update({ projectId })} />
     </Card>
   )
 }

@@ -9,11 +9,16 @@ export function formatBytes(n: number): string {
   return `${(n / 1024 ** 3).toFixed(2)} GB`
 }
 
-/** Today's date as 'YYYY-MM-DD' in local time. */
-export function todayISO(): string {
-  const d = new Date()
+/** A moment (ms) as a 'YYYY-MM-DD' date in local time. */
+export function isoDate(ms: number): string {
+  const d = new Date(ms)
   const pad = (x: number) => String(x).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+/** Today's date as 'YYYY-MM-DD' in local time. */
+export function todayISO(): string {
+  return isoDate(Date.now())
 }
 
 export const PRICE_LABELS = ['₹', '₹₹', '₹₹₹', '₹₹₹₹']

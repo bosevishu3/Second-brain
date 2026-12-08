@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { Item, PlaceCategory, PlaceItem } from '../../db/types'
 import { PRICE_LABELS } from '../../lib/format'
 import PhotoGallery from '../PhotoGallery'
 import Stars from '../Stars'
 import Field, { Card, DateInput, Segmented } from './Field'
 import ListInput from './ListInput'
+
+// Loaded only when you open it (the map code is big).
+const MapPicker = lazy(() => import('../map/MapPicker'))
 
 type Update = (c: Partial<Item>, immediate?: boolean) => void
 
@@ -81,7 +84,9 @@ export default function PlaceFields({ item, update }: { item: PlaceItem; update:
 
 function LocationField({ item, update }: { item: PlaceItem; update: Update }) {
   const [locating, setLocating] = useState(false)
+  const [picking, setPicking] = useState(false)
   const { location } = item
+  const hasSpot = location.lat !== undefined && location.lng !== undefined
 
   function useMyLocation() {
     if (!navigator.geolocation) return alert('Location is not available on this device.')
@@ -107,14 +112,17 @@ function LocationField({ item, update }: { item: PlaceItem; update: Update }) {
         placeholder="Area, city"
         className="field"
       />
-      <div className="mt-2 flex items-center gap-2 text-sm">
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <button type="button" onClick={useMyLocation} disabled={locating} className="min-h-11 rounded-xl bg-surface-2 px-3">
-          {locating ? 'Locating…' : '📍 Use my location'}
+          {locating ? 'Locating…' : '📍 Here'}
         </button>
-        {location.lat !== undefined && location.lng !== undefined && (
+        <button type="button" onClick={() => setPicking(true)} className="min-h-11 rounded-xl bg-surface-2 px-3">
+          🗺️ Pick on map
+        </button>
+        {hasSpot && (
           <>
             <span className="text-muted">
-              {location.lat.toFixed(4)}, {location.lng.toFixed(4)}
+              {location.lat!.toFixed(4)}, {location.lng!.toFixed(4)}
             </span>
             <button
               type="button"
@@ -127,6 +135,18 @@ function LocationField({ item, update }: { item: PlaceItem; update: Update }) {
           </>
         )}
       </div>
+      {picking && (
+        <Suspense fallback={null}>
+          <MapPicker
+            initial={hasSpot ? { lat: location.lat!, lng: location.lng! } : undefined}
+            onClose={() => setPicking(false)}
+            onPick={(spot) => {
+              update({ location: { ...location, ...spot } })
+              setPicking(false)
+            }}
+          />
+        </Suspense>
+      )}
     </Field>
   )
 }
