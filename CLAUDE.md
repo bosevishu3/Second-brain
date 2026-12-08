@@ -66,4 +66,5 @@ type (Thought is the default) and save in one or two taps.
    optional AI features through the Claude API (summaries, auto-tags, "related notes")
 
 ## Current status
-- [ ] Stage 1 not started
+- [x] Stage 1 (Foundation) built — waiting for review before Stage 2
+- Note: Items also have an `inbox` (bool) field: true until sorted out of the Inbox
