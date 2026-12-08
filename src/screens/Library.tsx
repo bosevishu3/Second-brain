@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { db } from '../db/db'
 import type { ItemType } from '../db/types'
 import FilterPanel from '../components/FilterPanel'
@@ -29,13 +29,18 @@ export default function Library() {
     <>
       <ScreenTitle
         right={
-          <button
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            className={`min-h-11 rounded-xl px-3 text-sm ${open || active ? 'bg-surface-2 text-fg' : 'text-muted'}`}
-          >
-            ⚙︎ Filters{active ? ` (${active})` : ''}
-          </button>
+          <div className="flex gap-1">
+            <Link to="/map" className="flex min-h-11 items-center rounded-xl px-3 text-sm text-muted">
+              🗺️ Map
+            </Link>
+            <button
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              className={`min-h-11 rounded-xl px-3 text-sm ${open || active ? 'bg-surface-2 text-fg' : 'text-muted'}`}
+            >
+              ⚙︎ Filters{active ? ` (${active})` : ''}
+            </button>
+          </div>
         }
       >
         Library
