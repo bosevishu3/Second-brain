@@ -34,6 +34,7 @@ Each type adds its own fields:
 | Book | `author`, `status` (to-read/reading/done/dropped), `rating?`, `startedOn?`, `finishedOn?`, `highlights[]` |
 | Study | `subject`, `source?`, `flashcards[]` ({q, a, nextReview, interval, ease}) |
 | Plan | `goal`, `deadline?`, `status` (idea/active/done), linked Tasks |
+| Habit | `checkins[]` (dates 'YYYY-MM-DD' ticked done) — added in Stage 4 |
 
 ## Screens
 - **Inbox**: everything captured but not yet sorted (default for quick capture)
@@ -68,6 +69,8 @@ type (Thought is the default) and save in one or two taps.
 ## Current status
 - [x] Stage 1 (Foundation) done
 - [x] Stage 2 (All types, tags, filters, search) done
-- [x] Stage 3 (links, backlinks, Today, daily note) built — waiting for review before Stage 4
-- DB is at Dexie version 2 (v2 added the `dailyDate` index for daily notes)
+- [x] Stage 3 (links, backlinks, Today, daily note) done
+- [x] Stage 4 (map, flashcard review, Plans↔Tasks, Habits, XP/streak) built — waiting for review before Stage 5
+- DB is at Dexie version 3 (v2: `dailyDate` index; v3: `events` table = XP log, backfilled on upgrade)
+- XP: task 10 (high 15), habit 5, daily note 5, card review 2; 100 XP per level
 - Note: Items also have an `inbox` (bool) field: true until sorted out of the Inbox
