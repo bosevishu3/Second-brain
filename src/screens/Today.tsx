@@ -4,8 +4,10 @@ import { Link } from 'react-router-dom'
 import { db } from '../db/db'
 import DailyNoteCard from '../components/DailyNoteCard'
 import ItemList from '../components/ItemList'
+import HabitRow from '../components/HabitRow'
 import { todayISO } from '../lib/format'
 import { dueCards, todayBuckets } from '../lib/today'
+import type { HabitItem } from '../db/types'
 
 /** What needs attention today: overdue and due tasks, study cards due, pinned items. */
 export default function Today() {
@@ -14,7 +16,7 @@ export default function Today() {
   const heading = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
 
   if (!b) return null
-  const nothing = !b.overdue.length && !b.dueToday.length && !b.study.length && !b.pinned.length
+  const nothing = !b.habits.length && !b.overdue.length && !b.dueToday.length && !b.study.length && !b.pinned.length
   return (
     <>
       <header className="mb-4">
@@ -24,6 +26,13 @@ export default function Today() {
 
       <div className="flex flex-col gap-5">
         <DailyNoteCard date={today} />
+        <Section title="🔁 Habits" count={b.habits.length} right={<HabitsDone habits={b.habits} today={today} />}>
+          <ul className="flex flex-col gap-2">
+            {b.habits.map((h) => (
+              <HabitRow key={h.id} habit={h} today={today} />
+            ))}
+          </ul>
+        </Section>
         <Section title="⚠️ Overdue" count={b.overdue.length} tone="text-danger">
           <ItemList items={b.overdue} empty={null} />
         </Section>
@@ -53,12 +62,17 @@ export default function Today() {
           <div className="py-6 text-center text-muted">
             <p className="text-4xl">✨</p>
             <p className="mt-1">All clear for today.</p>
-            <p className="text-sm">Tasks with a due date, study cards and pinned items show up here.</p>
+            <p className="text-sm">Habits, tasks with a due date, study cards and pinned items show up here.</p>
           </div>
         )}
       </div>
     </>
   )
+}
+
+function HabitsDone({ habits, today }: { habits: HabitItem[]; today: string }) {
+  const done = habits.filter((h) => h.checkins.includes(today)).length
+  return <span className={`text-sm ${done === habits.length ? 'text-accent' : 'text-muted'}`}>{done}/{habits.length} today</span>
 }
 
 function Section({

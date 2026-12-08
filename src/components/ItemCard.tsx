@@ -1,35 +1,34 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { patchItem } from '../db/items'
+import { patchItem, toggleCheckin } from '../db/items'
 import { ITEM_TYPES, type Item } from '../db/types'
 import { statusLabel } from '../db/meta'
 import { formatDate, plainSnippet, PRICE_LABELS, todayISO } from '../lib/format'
 import PhotoThumb from './PhotoThumb'
 import Stars from './Stars'
 import { PlanName, PlanProgress } from './PlanBits'
+import { currentStreak } from '../lib/habits'
 
 /** One row in a list. Tapping it opens the item. `action` adds a button on the right. */
 export default function ItemCard({ item, action }: { item: Item; action?: ReactNode }) {
   const icon = ITEM_TYPES.find((t) => t.type === item.type)!.icon
-  const isTask = item.type === 'task'
-  const done = isTask && item.done
+  const done = item.type === 'task' && item.done
 
   return (
     <li className="flex items-stretch gap-1 rounded-2xl border border-line bg-surface">
-      {isTask ? (
-        <button
-          aria-label={done ? 'Mark not done' : 'Mark done'}
+      {item.type === 'task' ? (
+        <CheckButton
+          checked={item.done}
+          label={item.done ? 'Mark not done' : 'Mark done'}
           onClick={() => patchItem(item.id, { done: !item.done })}
-          className="grid w-12 shrink-0 place-items-center"
-        >
-          <span
-            className={`grid h-6 w-6 place-items-center rounded-md border-2 text-sm ${
-              done ? 'border-accent bg-accent text-accent-fg' : 'border-muted'
-            }`}
-          >
-            {done && '✓'}
-          </span>
-        </button>
+        />
+      ) : item.type === 'habit' ? (
+        <CheckButton
+          round
+          checked={item.checkins.includes(todayISO())}
+          label={item.checkins.includes(todayISO()) ? 'Undo for today' : 'Done today'}
+          onClick={() => toggleCheckin(item.id, todayISO())}
+        />
       ) : (
         <span className="grid w-12 shrink-0 place-items-center text-xl">{icon}</span>
       )}
@@ -54,6 +53,21 @@ export default function ItemCard({ item, action }: { item: Item; action?: ReactN
   )
 }
 
+/** The tick box on the left of tasks (square) and habits (round). */
+function CheckButton({ checked, label, onClick, round = false }: { checked: boolean; label: string; onClick: () => void; round?: boolean }) {
+  return (
+    <button aria-label={label} onClick={onClick} className="grid w-12 shrink-0 place-items-center">
+      <span
+        className={`grid h-6 w-6 place-items-center border-2 text-sm ${round ? 'rounded-full' : 'rounded-md'} ${
+          checked ? 'border-accent bg-accent text-accent-fg' : 'border-muted'
+        }`}
+      >
+        {checked && '✓'}
+      </span>
+    </button>
+  )
+}
+
 function Meta({ item }: { item: Item }) {
   const bits: ReactNode[] = []
   if (item.type === 'task') {
@@ -75,6 +89,9 @@ function Meta({ item }: { item: Item }) {
   } else if (item.type === 'study') {
     if (item.subject) bits.push(<span key="s">{item.subject}</span>)
     bits.push(<span key="n">{item.flashcards.length} card{item.flashcards.length === 1 ? "" : "s"}</span>)
+  } else if (item.type === 'habit') {
+    const streak = currentStreak(item.checkins, todayISO())
+    bits.push(<span key="st" className={streak ? 'text-amber-400' : ''}>🔥 {streak} day{streak === 1 ? '' : 's'}</span>)
   } else if (item.type === 'plan') {
     bits.push(<span key="s">{statusLabel(item)}</span>)
     if (item.deadline) bits.push(<span key="d">By {item.deadline}</span>)

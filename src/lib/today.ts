@@ -1,4 +1,4 @@
-import type { Item, StudyItem, TaskItem } from '../db/types'
+import type { HabitItem, Item, StudyItem, TaskItem } from '../db/types'
 
 /** Flashcards in a study item that are due for review on or before `today`. */
 export function dueCards(item: StudyItem, today: string): number {
@@ -14,6 +14,7 @@ export function todayBuckets(all: Item[], today: string) {
     overdue: openTasks.filter((t) => t.due! < today).sort(byPriority),
     dueToday: openTasks.filter((t) => t.due === today).sort(byPriority),
     study: live.filter((i): i is StudyItem => i.type === 'study' && dueCards(i, today) > 0),
+    habits: live.filter((i): i is HabitItem => i.type === 'habit').sort((a, b) => a.title.localeCompare(b.title)),
     pinned: live.filter((i) => i.pinned).sort((a, b) => b.updatedAt - a.updatedAt),
   }
 }

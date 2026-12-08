@@ -2,7 +2,7 @@
 // Every entry is an "Item". All Items share BaseItem's fields,
 // and each type adds a few of its own.
 
-export type ItemType = 'thought' | 'task' | 'place' | 'music' | 'book' | 'study' | 'plan'
+export type ItemType = 'thought' | 'task' | 'place' | 'music' | 'book' | 'study' | 'plan' | 'habit'
 
 export const ITEM_TYPES: { type: ItemType; label: string; icon: string }[] = [
   { type: 'thought', label: 'Thought', icon: '💭' },
@@ -12,6 +12,7 @@ export const ITEM_TYPES: { type: ItemType; label: string; icon: string }[] = [
   { type: 'book', label: 'Book', icon: '📖' },
   { type: 'study', label: 'Study', icon: '🧠' },
   { type: 'plan', label: 'Plan', icon: '🎯' },
+  { type: 'habit', label: 'Habit', icon: '🔁' },
 ]
 
 export interface BaseItem {
@@ -104,7 +105,13 @@ export interface PlanItem extends BaseItem {
   status: 'idea' | 'active' | 'done'
 }
 
-export type Item = ThoughtItem | TaskItem | PlaceItem | MusicItem | BookItem | StudyItem | PlanItem
+/** Something you do every day. `checkins` = the days you did it, 'YYYY-MM-DD', oldest first. */
+export interface HabitItem extends BaseItem {
+  type: 'habit'
+  checkins: string[]
+}
+
+export type Item = ThoughtItem | TaskItem | PlaceItem | MusicItem | BookItem | StudyItem | PlanItem | HabitItem
 
 /** A compressed photo, stored as a Blob in IndexedDB. */
 export interface Photo {

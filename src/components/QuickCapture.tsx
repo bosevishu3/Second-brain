@@ -13,6 +13,7 @@ const PLACEHOLDERS: Record<ItemType, string> = {
   book: 'Book title…',
   study: 'Topic to study…',
   plan: 'What do you want to achieve?',
+  habit: 'A daily habit, e.g. Exercise 20 min',
 }
 
 /**

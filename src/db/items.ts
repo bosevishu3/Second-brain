@@ -31,6 +31,8 @@ export function makeItem(type: ItemType, title = '', body = ''): Item {
       return { ...base, type, subject: '', flashcards: [] }
     case 'plan':
       return { ...base, type, goal: '', status: 'idea' }
+    case 'habit':
+      return { ...base, type, checkins: [] }
   }
 }
 
@@ -88,5 +90,17 @@ export async function getOrCreateDailyNote(date: string): Promise<string> {
     const note = { ...makeItem('thought', date), dailyDate: date, tags: ['daily'], inbox: false }
     await db.items.add(note)
     return note.id
+  })
+}
+
+/** Ticks a habit off for a day, or un-ticks it if it was already ticked. Returns true if now ticked. */
+export async function toggleCheckin(id: string, date: string): Promise<boolean> {
+  return db.transaction('rw', db.items, async () => {
+    const habit = await db.items.get(id)
+    if (habit?.type !== 'habit') return false
+    const has = habit.checkins.includes(date)
+    const checkins = has ? habit.checkins.filter((d) => d !== date) : [...habit.checkins, date].sort()
+    await db.items.update(id, { checkins, updatedAt: Date.now() } as never)
+    return !has
   })
 }
