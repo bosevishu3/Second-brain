@@ -6,6 +6,7 @@ import Library from './screens/Library'
 import ItemPage from './screens/ItemPage'
 import Settings from './screens/Settings'
 import Search from './screens/Search'
+import Review from './screens/Review'
 
 export default function App() {
   return (
@@ -18,6 +19,8 @@ export default function App() {
         <Route path="search" element={<Search />} />
         <Route path="settings" element={<Settings />} />
       </Route>
+      {/* Review is full-screen: no tabs or + button, so you can focus */}
+      <Route path="review" element={<Review />} />
     </Routes>
   )
 }

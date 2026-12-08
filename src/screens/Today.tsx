@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Link } from 'react-router-dom'
 import { db } from '../db/db'
 import DailyNoteCard from '../components/DailyNoteCard'
 import ItemList from '../components/ItemList'
@@ -29,7 +30,15 @@ export default function Today() {
         <Section title="📅 Due today" count={b.dueToday.length}>
           <ItemList items={b.dueToday} empty={null} />
         </Section>
-        <Section title="🧠 Cards to review" count={b.study.length}>
+        <Section
+          title="🧠 Cards to review"
+          count={b.study.length}
+          right={
+            <Link to="/review" className="flex min-h-11 items-center rounded-xl bg-accent px-4 text-sm font-semibold text-accent-fg">
+              ▶ Review {b.study.reduce((n, s) => n + dueCards(s, today), 0)}
+            </Link>
+          }
+        >
           <ItemList
             items={b.study}
             empty={null}
@@ -52,13 +61,28 @@ export default function Today() {
   )
 }
 
-function Section({ title, count, tone = '', children }: { title: string; count: number; tone?: string; children: ReactNode }) {
+function Section({
+  title,
+  count,
+  tone = '',
+  right,
+  children,
+}: {
+  title: string
+  count: number
+  tone?: string
+  right?: ReactNode
+  children: ReactNode
+}) {
   if (!count) return null
   return (
     <section>
-      <h2 className={`mb-2 text-sm font-semibold ${tone || 'text-muted'}`}>
-        {title} <span className="font-normal">({count})</span>
-      </h2>
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className={`text-sm font-semibold ${tone || 'text-muted'}`}>
+          {title} <span className="font-normal">({count})</span>
+        </h2>
+        {right}
+      </div>
       {children}
     </section>
   )
