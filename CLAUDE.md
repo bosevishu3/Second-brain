@@ -67,5 +67,7 @@ type (Thought is the default) and save in one or two taps.
 
 ## Current status
 - [x] Stage 1 (Foundation) done
-- [x] Stage 2 (All types, tags, filters, search) built — waiting for review before Stage 3
+- [x] Stage 2 (All types, tags, filters, search) done
+- [x] Stage 3 (links, backlinks, Today, daily note) built — waiting for review before Stage 4
+- DB is at Dexie version 2 (v2 added the `dailyDate` index for daily notes)
 - Note: Items also have an `inbox` (bool) field: true until sorted out of the Inbox
