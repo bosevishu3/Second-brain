@@ -54,7 +54,7 @@ export async function readBackup(file: Blob) {
   if (data.app !== APP || !Array.isArray(data.items)) {
     throw new Error('This file is not a Second Brain backup.')
   }
-  if (data.formatVersion > FORMAT_VERSION) {
+  if (data.formatVersion > FORMAT_VERSION || data.dbVersion > DB_VERSION) {
     throw new Error('This backup was made by a newer version of the app. Update the app first.')
   }
   const photos: Photo[] = []

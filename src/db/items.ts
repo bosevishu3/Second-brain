@@ -64,3 +64,18 @@ export function splitTitleBody(text: string): { title: string; body: string } {
   if (nl === -1) return { title: trimmed, body: '' }
   return { title: trimmed.slice(0, nl).trim(), body: trimmed.slice(nl + 1).trim() }
 }
+
+/**
+ * Finds the daily note for a date ('YYYY-MM-DD'), creating it if it doesn't exist yet.
+ * Its title is the date, so other notes can link to it with [[2026-12-08]].
+ * Runs in a transaction so two quick taps can't create two notes.
+ */
+export async function getOrCreateDailyNote(date: string): Promise<string> {
+  return db.transaction('rw', db.items, async () => {
+    const existing = await db.items.where('dailyDate').equals(date).first()
+    if (existing) return existing.id
+    const note = { ...makeItem('thought', date), dailyDate: date, tags: ['daily'], inbox: false }
+    await db.items.add(note)
+    return note.id
+  })
+}

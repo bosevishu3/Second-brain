@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
+import DailyNoteCard from '../components/DailyNoteCard'
 import ItemList from '../components/ItemList'
 import { todayISO } from '../lib/format'
 import { dueCards, todayBuckets } from '../lib/today'
@@ -21,6 +22,7 @@ export default function Today() {
       </header>
 
       <div className="flex flex-col gap-5">
+        <DailyNoteCard date={today} />
         <Section title="⚠️ Overdue" count={b.overdue.length} tone="text-danger">
           <ItemList items={b.overdue} empty={null} />
         </Section>
@@ -39,9 +41,9 @@ export default function Today() {
         </Section>
 
         {nothing && (
-          <div className="py-10 text-center text-muted">
+          <div className="py-6 text-center text-muted">
             <p className="text-4xl">✨</p>
-            <p className="mt-2">All clear for today.</p>
+            <p className="mt-1">All clear for today.</p>
             <p className="text-sm">Tasks with a due date, study cards and pinned items show up here.</p>
           </div>
         )}
