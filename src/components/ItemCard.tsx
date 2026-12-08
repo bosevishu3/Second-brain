@@ -1,0 +1,69 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { patchItem } from '../db/items'
+import { ITEM_TYPES, type Item } from '../db/types'
+import { formatDate, plainSnippet, PRICE_LABELS, todayISO } from '../lib/format'
+import PhotoThumb from './PhotoThumb'
+import Stars from './Stars'
+
+/** One row in a list. Tapping it opens the item. `action` adds a button on the right. */
+export default function ItemCard({ item, action }: { item: Item; action?: ReactNode }) {
+  const icon = ITEM_TYPES.find((t) => t.type === item.type)!.icon
+  const isTask = item.type === 'task'
+  const done = isTask && item.done
+
+  return (
+    <li className="flex items-stretch gap-1 rounded-2xl border border-line bg-surface">
+      {isTask ? (
+        <button
+          aria-label={done ? 'Mark not done' : 'Mark done'}
+          onClick={() => patchItem(item.id, { done: !item.done })}
+          className="grid w-12 shrink-0 place-items-center"
+        >
+          <span
+            className={`grid h-6 w-6 place-items-center rounded-md border-2 text-sm ${
+              done ? 'border-accent bg-accent text-accent-fg' : 'border-muted'
+            }`}
+          >
+            {done && '✓'}
+          </span>
+        </button>
+      ) : (
+        <span className="grid w-12 shrink-0 place-items-center text-xl">{icon}</span>
+      )}
+
+      <Link to={`/item/${item.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pr-2">
+        <div className="min-w-0 flex-1">
+          <p className={`truncate font-medium ${done ? 'text-muted line-through' : ''}`}>
+            {item.pinned && '📌 '}
+            {item.title || <span className="text-muted">Untitled</span>}
+          </p>
+          {item.body && <p className="truncate text-sm text-muted">{plainSnippet(item.body)}</p>}
+          <Meta item={item} />
+        </div>
+        {item.type === 'place' && item.photos[0] && (
+          <PhotoThumb id={item.photos[0]} className="h-14 w-14 shrink-0 rounded-xl" />
+        )}
+      </Link>
+
+      {action && <div className="flex items-center pr-2">{action}</div>}
+    </li>
+  )
+}
+
+function Meta({ item }: { item: Item }) {
+  const bits: ReactNode[] = []
+  if (item.type === 'task') {
+    if (item.due) {
+      const overdue = !item.done && item.due < todayISO()
+      bits.push(<span key="due" className={overdue ? 'text-danger' : ''}>Due {item.due}</span>)
+    }
+    if (item.priority === 'high') bits.push(<span key="p" className="text-danger">High</span>)
+  } else if (item.type === 'place') {
+    if (item.rating) bits.push(<Stars key="r" value={item.rating} />)
+    bits.push(<span key="c" className="capitalize">{item.category}</span>)
+    if (item.priceLevel) bits.push(<span key="pr">{PRICE_LABELS[item.priceLevel - 1]}</span>)
+  }
+  bits.push(<span key="d">{formatDate(item.createdAt)}</span>)
+  return <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted">{bits}</p>
+}
