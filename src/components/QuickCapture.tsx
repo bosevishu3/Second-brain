@@ -3,6 +3,17 @@ import { useNavigate } from 'react-router-dom'
 import { addItem, makeItem, splitTitleBody } from '../db/items'
 import { ITEM_TYPES, type ItemType } from '../db/types'
 import TypeChips from './TypeChips'
+import { extractHashtags } from '../lib/tags'
+
+const PLACEHOLDERS: Record<ItemType, string> = {
+  thought: "What's on your mind?",
+  task: 'What needs doing?',
+  place: 'Place name…',
+  music: 'Song, album or artist…',
+  book: 'Book title…',
+  study: 'Topic to study…',
+  plan: 'What do you want to achieve?',
+}
 
 /**
  * The sheet that slides up from the + button.
@@ -16,9 +27,10 @@ export default function QuickCapture({ onClose }: { onClose: () => void }) {
   const label = ITEM_TYPES.find((t) => t.type === type)!.label
 
   async function save(openDetails: boolean) {
-    const { title, body } = splitTitleBody(text)
-    if (!title && !openDetails) return
-    const item = makeItem(type, title, body)
+    const { text: clean, tags } = extractHashtags(text)
+    const { title, body } = splitTitleBody(clean)
+    if (!title && !tags.length && !openDetails) return
+    const item = { ...makeItem(type, title, body), tags }
     await addItem(item)
     onClose()
     if (openDetails) navigate(`/item/${item.id}`)
@@ -33,15 +45,16 @@ export default function QuickCapture({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />
-        <TypeChips value={type} onChange={setType} />
+        <TypeChips value={type} onChange={setType} wrap />
         <textarea
           autoFocus
           rows={4}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={type === 'place' ? 'Place name…' : type === 'task' ? 'What needs doing?' : "What's on your mind?"}
+          placeholder={PLACEHOLDERS[type]}
           className="field mt-3 resize-none"
         />
+        <p className="mt-1 text-xs text-muted">Tip: type #tags anywhere, e.g. #food #goa</p>
         <div className="mt-3 flex gap-2">
           <button onClick={onClose} className="min-h-12 rounded-xl px-4 text-muted">
             Cancel

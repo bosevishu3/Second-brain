@@ -1,10 +1,9 @@
 import type { Item, Priority, TaskItem } from '../../db/types'
-import { todayISO } from '../../lib/format'
-import Field, { Segmented } from './Field'
+import Field, { Card, DateInput, Segmented } from './Field'
 
 export default function TaskFields({ item, update }: { item: TaskItem; update: (c: Partial<Item>) => void }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3">
+    <Card>
       <label className="flex min-h-11 items-center gap-3">
         <input
           type="checkbox"
@@ -15,17 +14,7 @@ export default function TaskFields({ item, update }: { item: TaskItem; update: (
         <span>{item.done ? 'Done' : 'Not done yet'}</span>
       </label>
       <Field label="Due date" group>
-        <div className="flex gap-2">
-          <input
-            type="date"
-            value={item.due ?? ''}
-            onChange={(e) => update({ due: e.target.value || undefined })}
-            className="field"
-          />
-          <button type="button" onClick={() => update({ due: todayISO() })} className="min-h-11 shrink-0 rounded-xl bg-surface-2 px-3 text-sm">
-            Today
-          </button>
-        </div>
+        <DateInput value={item.due} onChange={(due) => update({ due })} />
       </Field>
       <Field label="Priority" group>
         <Segmented<Priority>
@@ -38,6 +27,6 @@ export default function TaskFields({ item, update }: { item: TaskItem; update: (
           ]}
         />
       </Field>
-    </div>
+    </Card>
   )
 }

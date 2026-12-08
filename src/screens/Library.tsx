@@ -1,42 +1,59 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useSearchParams } from 'react-router-dom'
 import { db } from '../db/db'
 import type { ItemType } from '../db/types'
+import FilterPanel from '../components/FilterPanel'
 import ItemList from '../components/ItemList'
 import ScreenTitle from '../components/ScreenTitle'
 import TypeChips from '../components/TypeChips'
+import { filterItems, filtersFromParams, filtersToParams, type Filters } from '../lib/filterItems'
 
-/** All items. Pinned first, then most recently changed. */
+/** All items, with filters. Filters live in the address so "back" keeps them. */
 export default function Library() {
-  const [type, setType] = useState<ItemType | null>(null)
-  const [showArchived, setShowArchived] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const filters = filtersFromParams(params)
+  const [open, setOpen] = useState(false)
 
-  const items = useLiveQuery(async () => {
-    const all = type
-      ? await db.items.where('type').equals(type).toArray()
-      : await db.items.toArray()
-    return all
-      .filter((i) => i.archived === showArchived)
-      .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt)
-  }, [type, showArchived])
+  // Build on the *latest* address (prev), so two quick taps can't overwrite each other.
+  const change = (c: Partial<Filters>) =>
+    setParams((prev) => filtersToParams({ ...filtersFromParams(prev), ...c }), { replace: true })
+  // Each type has different statuses, so switching type clears the status filter.
+  const setType = (type: ItemType | null) => change({ type, status: null })
+  const clearFilters = () => change({ tag: null, status: null, minRating: 0, sort: 'updated', archived: false })
+
+  const items = useLiveQuery(async () => filterItems(await db.items.toArray(), filters), [params.toString()])
+  const active = [filters.tag, filters.status, filters.minRating, filters.sort !== 'updated', filters.archived].filter(Boolean).length
 
   return (
     <>
       <ScreenTitle
         right={
           <button
-            onClick={() => setShowArchived((s) => !s)}
-            className={`min-h-11 rounded-xl px-3 text-sm ${showArchived ? 'bg-surface-2 text-fg' : 'text-muted'}`}
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            className={`min-h-11 rounded-xl px-3 text-sm ${open || active ? 'bg-surface-2 text-fg' : 'text-muted'}`}
           >
-            {showArchived ? 'Showing archived' : 'Archived'}
+            ⚙︎ Filters{active ? ` (${active})` : ''}
           </button>
         }
       >
         Library
       </ScreenTitle>
-      <TypeChips value={type} onChange={setType} allowAll />
-      <div className="mt-3">
-        <ItemList items={items} empty={showArchived ? 'Nothing archived.' : 'Nothing here yet.'} />
+      <TypeChips value={filters.type} onChange={setType} allowAll />
+      {open && (
+        <div className="mt-3">
+          <FilterPanel filters={filters} onChange={change} />
+        </div>
+      )}
+      {active > 0 && !open && (
+        <button onClick={clearFilters} className="mt-2 min-h-11 text-sm text-accent">
+          Clear filters ✕
+        </button>
+      )}
+      <p className="mt-2 text-xs text-muted">{items ? `${items.length} item${items.length === 1 ? '' : 's'}` : ''}{filters.archived ? ' · archived' : ''}</p>
+      <div className="mt-2">
+        <ItemList items={items} empty={filters.archived ? 'Nothing archived.' : 'Nothing matches.'} />
       </div>
     </>
   )

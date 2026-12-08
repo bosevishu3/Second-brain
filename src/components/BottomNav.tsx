@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom'
 const TABS = [
   { to: '/', label: 'Inbox', icon: '📥' },
   { to: '/library', label: 'Library', icon: '📚' },
+  { to: '/search', label: 'Search', icon: '🔍' },
   { to: '/settings', label: 'Settings', icon: '⚙️' },
 ]
 

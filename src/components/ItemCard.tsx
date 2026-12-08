@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { patchItem } from '../db/items'
 import { ITEM_TYPES, type Item } from '../db/types'
+import { statusLabel } from '../db/meta'
 import { formatDate, plainSnippet, PRICE_LABELS, todayISO } from '../lib/format'
 import PhotoThumb from './PhotoThumb'
 import Stars from './Stars'
@@ -36,6 +37,7 @@ export default function ItemCard({ item, action }: { item: Item; action?: ReactN
         <div className="min-w-0 flex-1">
           <p className={`truncate font-medium ${done ? 'text-muted line-through' : ''}`}>
             {item.pinned && '📌 '}
+            {item.archived && '🗄️ '}
             {item.title || <span className="text-muted">Untitled</span>}
           </p>
           {item.body && <p className="truncate text-sm text-muted">{plainSnippet(item.body)}</p>}
@@ -63,7 +65,20 @@ function Meta({ item }: { item: Item }) {
     if (item.rating) bits.push(<Stars key="r" value={item.rating} />)
     bits.push(<span key="c" className="capitalize">{item.category}</span>)
     if (item.priceLevel) bits.push(<span key="pr">{PRICE_LABELS[item.priceLevel - 1]}</span>)
+  } else if (item.type === 'music' || item.type === 'book') {
+    const who = item.type === 'music' ? item.artist : item.author
+    if (who) bits.push(<span key="w">{who}</span>)
+    bits.push(<span key="s">{statusLabel(item)}</span>)
+    if (item.rating) bits.push(<Stars key="r" value={item.rating} />)
+  } else if (item.type === 'study') {
+    if (item.subject) bits.push(<span key="s">{item.subject}</span>)
+    bits.push(<span key="n">{item.flashcards.length} cards</span>)
+  } else if (item.type === 'plan') {
+    bits.push(<span key="s">{statusLabel(item)}</span>)
+    if (item.deadline) bits.push(<span key="d">By {item.deadline}</span>)
   }
   bits.push(<span key="d">{formatDate(item.createdAt)}</span>)
+  for (const t of item.tags.slice(0, 3)) bits.push(<span key={`t-${t}`} className="text-accent">#{t}</span>)
+  if (item.tags.length > 3) bits.push(<span key="t+">+{item.tags.length - 3}</span>)
   return <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted">{bits}</p>
 }

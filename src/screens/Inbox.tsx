@@ -22,7 +22,7 @@ export default function Inbox() {
           <>
             <p className="text-4xl">🌱</p>
             <p className="mt-2">Inbox is empty.</p>
-            <p className="text-sm">Tap + to capture a thought, task or place.</p>
+            <p className="text-sm">Tap + to capture anything: a thought, task, place, song, book…</p>
           </>
         }
         action={(item) => (

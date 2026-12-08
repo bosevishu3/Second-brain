@@ -1,6 +1,6 @@
 import { db } from './db'
 import { newId } from '../lib/id'
-import type { BaseItem, Item, ItemType, PlaceItem, TaskItem } from './types'
+import type { BaseItem, Item, ItemType } from './types'
 
 /** Builds a brand-new Item of the given type with sensible defaults. */
 export function makeItem(type: ItemType, title = '', body = ''): Item {
@@ -20,17 +20,17 @@ export function makeItem(type: ItemType, title = '', body = ''): Item {
     case 'thought':
       return { ...base, type }
     case 'task':
-      return { ...base, type, priority: 'med', done: false } satisfies TaskItem
+      return { ...base, type, priority: 'med', done: false }
     case 'place':
-      return {
-        ...base,
-        type,
-        category: 'food',
-        location: { name: '' },
-        photos: [],
-        dishes: [],
-        tasteNotes: '',
-      } satisfies PlaceItem
+      return { ...base, type, category: 'food', location: { name: '' }, photos: [], dishes: [], tasteNotes: '' }
+    case 'music':
+      return { ...base, type, artist: '', kind: 'song', status: 'to-listen' }
+    case 'book':
+      return { ...base, type, author: '', status: 'to-read', highlights: [] }
+    case 'study':
+      return { ...base, type, subject: '', flashcards: [] }
+    case 'plan':
+      return { ...base, type, goal: '', status: 'idea' }
   }
 }
 
