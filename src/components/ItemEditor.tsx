@@ -69,7 +69,7 @@ export default function ItemEditor({ initial }: { initial: Item }) {
       {draft.type === 'study' && <StudyFields item={draft} update={update} />}
       {draft.type === 'plan' && <PlanFields item={draft} update={update} />}
 
-      <BodyEditor value={draft.body} onChange={(body) => update({ body })} />
+      <BodyEditor value={draft.body} onChange={(body) => update({ body })} itemId={draft.id} />
 
       {draft.inbox && (
         <button
