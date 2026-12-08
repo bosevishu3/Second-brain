@@ -27,7 +27,12 @@ export default function HabitRow({ habit, today, onToggle }: { habit: HabitItem;
       <button
         aria-label={doneToday ? `Undo ${habit.title} for today` : `Mark ${habit.title} done today`}
         aria-pressed={doneToday}
-        onClick={async () => onToggle?.(await toggleCheckin(habit.id, today))}
+        onClick={async () => {
+          // save first; then tell the parent if it asked (note: `onToggle?.(await …)` would
+          // skip the save entirely when there's no onToggle!)
+          const nowDone = await toggleCheckin(habit.id, today)
+          onToggle?.(nowDone)
+        }}
         className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-2 text-2xl ${
           doneToday ? 'border-accent bg-accent text-accent-fg' : 'border-line text-muted'
         }`}
