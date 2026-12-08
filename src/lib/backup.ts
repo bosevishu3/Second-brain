@@ -1,5 +1,6 @@
 import { db, DB_VERSION } from '../db/db'
-import type { Item, Photo } from '../db/types'
+import type { Item, Photo, XpEvent } from '../db/types'
+import { backfillEvents } from './xp'
 
 // Backup file layout (one .zip):
 //   data.json        -> { app, formatVersion, dbVersion, exportedAt, items, photos }
@@ -16,10 +17,11 @@ interface BackupData {
   exportedAt: string
   items: Item[]
   photos: PhotoMeta[]
+  events?: XpEvent[] // XP log (added in Stage 4; older backups don't have it)
 }
 
 export async function exportZip(): Promise<{ blob: Blob; filename: string }> {
-  const [items, photos] = await Promise.all([db.items.toArray(), db.photos.toArray()])
+  const [items, photos, events] = await Promise.all([db.items.toArray(), db.photos.toArray(), db.events.toArray()])
   const { default: JSZip } = await import('jszip') // loaded only when needed
   const zip = new JSZip()
   const photoMeta: PhotoMeta[] = []
@@ -37,6 +39,7 @@ export async function exportZip(): Promise<{ blob: Blob; filename: string }> {
     exportedAt: new Date().toISOString(),
     items,
     photos: photoMeta,
+    events,
   }
   zip.file('data.json', JSON.stringify(data, null, 2))
   const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' })
@@ -66,16 +69,20 @@ export async function readBackup(file: Blob) {
     const { file: _file, mime: _mime, ...rest } = meta
     photos.push({ ...rest, blob })
   }
-  return { items: data.items, photos, exportedAt: data.exportedAt }
+  // Old backups have no XP log, so work it out from the items.
+  const events = data.events ?? backfillEvents(data.items)
+  return { items: data.items, photos, events, exportedAt: data.exportedAt }
 }
 
 /** Replaces everything in the database with the backup's contents. All-or-nothing. */
-export async function restoreBackup(backup: { items: Item[]; photos: Photo[] }) {
-  await db.transaction('rw', db.items, db.photos, async () => {
+export async function restoreBackup(backup: { items: Item[]; photos: Photo[]; events: XpEvent[] }) {
+  await db.transaction('rw', [db.items, db.photos, db.events], async () => {
     await db.items.clear()
     await db.photos.clear()
+    await db.events.clear()
     await db.items.bulkAdd(backup.items)
     await db.photos.bulkAdd(backup.photos)
+    await db.events.bulkAdd(backup.events)
   })
 }
 

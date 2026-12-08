@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import XpToast from './components/XpToast'
 import Inbox from './screens/Inbox'
 import Today from './screens/Today'
 import Library from './screens/Library'
@@ -14,25 +15,28 @@ const MapScreen = lazy(() => import('./screens/MapScreen'))
 
 export default function App() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<Today />} />
-        <Route path="inbox" element={<Inbox />} />
-        <Route path="library" element={<Library />} />
-        <Route path="item/:id" element={<ItemPage />} />
-        <Route path="search" element={<Search />} />
-        <Route path="settings" element={<Settings />} />
-        <Route
-          path="map"
-          element={
-            <Suspense fallback={<p className="py-16 text-center text-muted">Loading map…</p>}>
-              <MapScreen />
-            </Suspense>
-          }
-        />
-      </Route>
-      {/* Review is full-screen: no tabs or + button, so you can focus */}
-      <Route path="review" element={<Review />} />
-    </Routes>
+    <>
+      <XpToast />
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Today />} />
+          <Route path="inbox" element={<Inbox />} />
+          <Route path="library" element={<Library />} />
+          <Route path="item/:id" element={<ItemPage />} />
+          <Route path="search" element={<Search />} />
+          <Route path="settings" element={<Settings />} />
+          <Route
+            path="map"
+            element={
+              <Suspense fallback={<p className="py-16 text-center text-muted">Loading map…</p>}>
+                <MapScreen />
+              </Suspense>
+            }
+          />
+        </Route>
+        {/* Review is full-screen: no tabs or + button, so you can focus */}
+        <Route path="review" element={<Review />} />
+      </Routes>
+    </>
   )
 }

@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Item, Photo } from './types'
+import type { Item, Photo, XpEvent } from './types'
+import { backfillEvents } from '../lib/xp'
 
 // The database. IndexedDB lives inside the browser on the phone.
 //
@@ -9,6 +10,7 @@ import type { Item, Photo } from './types'
 export const db = new Dexie('second-brain') as Dexie & {
   items: EntityTable<Item, 'id'>
   photos: EntityTable<Photo, 'id'>
+  events: EntityTable<XpEvent, 'id'>
 }
 
 // Version 1 (Stage 1). Only the fields listed here are indexed (searchable
@@ -26,5 +28,18 @@ db.version(2).stores({
   photos: 'id, itemId',
 })
 
+// Version 3 (Stage 4): adds the `events` table (XP log).
+// The upgrade gives you XP for what you'd already done: written daily notes and finished tasks.
+db.version(3)
+  .stores({
+    items: 'id, type, createdAt, updatedAt, *tags, dailyDate',
+    photos: 'id, itemId',
+    events: 'id, date',
+  })
+  .upgrade(async (tx) => {
+    const items = (await tx.table('items').toArray()) as Item[]
+    await tx.table('events').bulkPut(backfillEvents(items))
+  })
+
 /** Bump this whenever you add a db.version() above. Saved in exports. */
-export const DB_VERSION = 2
+export const DB_VERSION = 3

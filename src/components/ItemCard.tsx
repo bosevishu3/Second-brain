@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { patchItem, toggleCheckin } from '../db/items'
+import { setTaskDone, toggleCheckin } from '../db/items'
 import { ITEM_TYPES, type Item } from '../db/types'
 import { statusLabel } from '../db/meta'
 import { formatDate, plainSnippet, PRICE_LABELS, todayISO } from '../lib/format'
@@ -20,7 +20,7 @@ export default function ItemCard({ item, action }: { item: Item; action?: ReactN
         <CheckButton
           checked={item.done}
           label={item.done ? 'Mark not done' : 'Mark done'}
-          onClick={() => patchItem(item.id, { done: !item.done })}
+          onClick={() => setTaskDone(item, !item.done)}
         />
       ) : item.type === 'habit' ? (
         <CheckButton

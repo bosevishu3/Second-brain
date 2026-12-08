@@ -9,7 +9,7 @@ export default function TaskFields({ item, update }: { item: TaskItem; update: (
         <input
           type="checkbox"
           checked={item.done}
-          onChange={(e) => update({ done: e.target.checked })}
+          onChange={(e) => update({ done: e.target.checked, doneAt: e.target.checked ? Date.now() : undefined })}
           className="h-6 w-6 accent-[var(--accent)]"
         />
         <span>{item.done ? 'Done' : 'Not done yet'}</span>

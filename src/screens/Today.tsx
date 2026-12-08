@@ -5,6 +5,7 @@ import { db } from '../db/db'
 import DailyNoteCard from '../components/DailyNoteCard'
 import ItemList from '../components/ItemList'
 import HabitRow from '../components/HabitRow'
+import XpBar from '../components/XpBar'
 import { todayISO } from '../lib/format'
 import { dueCards, todayBuckets } from '../lib/today'
 import type { HabitItem } from '../db/types'
@@ -25,6 +26,7 @@ export default function Today() {
       </header>
 
       <div className="flex flex-col gap-5">
+        <XpBar />
         <DailyNoteCard date={today} />
         <Section title="🔁 Habits" count={b.habits.length} right={<HabitsDone habits={b.habits} today={today} />}>
           <ul className="flex flex-col gap-2">

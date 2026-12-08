@@ -5,6 +5,8 @@ import { patchItem } from '../db/items'
 import type { Flashcard, StudyItem } from '../db/types'
 import { todayISO } from '../lib/format'
 import { gradeCard, intervalLabel, nextInterval, type Grade } from '../lib/srs'
+import { award } from '../db/xp'
+import { reviewEvent } from '../lib/xp'
 
 type Due = { itemId: string; index: number; subject: string; title: string }
 
@@ -56,6 +58,7 @@ export default function Review() {
     if (item?.type !== 'study') return
     const flashcards = item.flashcards.map((c, i) => (i === current.index ? gradeCard(c, g, today) : c))
     await patchItem(item.id, { flashcards })
+    await award(reviewEvent(item.id, current.index, today))
     setReviewed((n) => n + 1)
     // "Again" puts the card at the back of the line so you see it once more today.
     setQueue((q) => {

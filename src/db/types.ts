@@ -42,6 +42,8 @@ export interface TaskItem extends BaseItem {
   due?: string // 'YYYY-MM-DD'
   priority: Priority
   done: boolean
+  /** when it was ticked done (ms) — used for XP */
+  doneAt?: number
   projectId?: string
 }
 
@@ -121,4 +123,16 @@ export interface Photo {
   width: number
   height: number
   createdAt: number
+}
+
+/**
+ * One "you earned XP" record. `id` is a key that makes each reward unique
+ * (e.g. "task:<id>" can only be earned once; un-doing the task deletes it).
+ */
+export interface XpEvent {
+  id: string
+  date: string // 'YYYY-MM-DD' the XP counts for
+  kind: 'task' | 'habit' | 'daily' | 'review'
+  xp: number
+  itemId: string
 }
