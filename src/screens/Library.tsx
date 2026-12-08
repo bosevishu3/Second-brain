@@ -15,7 +15,9 @@ export default function Library() {
   const filters = filtersFromParams(params)
   const [open, setOpen] = useState(false)
 
-  const change = (c: Partial<Filters>) => setParams(filtersToParams({ ...filters, ...c }), { replace: true })
+  // Build on the *latest* address (prev), so two quick taps can't overwrite each other.
+  const change = (c: Partial<Filters>) =>
+    setParams((prev) => filtersToParams({ ...filtersFromParams(prev), ...c }), { replace: true })
   // Each type has different statuses, so switching type clears the status filter.
   const setType = (type: ItemType | null) => change({ type, status: null })
   const clearFilters = () => change({ tag: null, status: null, minRating: 0, sort: 'updated', archived: false })

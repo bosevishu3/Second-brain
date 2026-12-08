@@ -46,7 +46,7 @@ export default function FilterPanel({ filters: f, onChange }: { filters: Filters
       )}
 
       <Select label="Sort by" value={f.sort} onChange={(v) => onChange({ sort: v as SortBy })}>
-        <option value="updated">Recently changed</option>
+        <option value="updated">Last edited</option>
         <option value="created">Newest first</option>
         <option value="rating">Highest rated</option>
       </Select>
