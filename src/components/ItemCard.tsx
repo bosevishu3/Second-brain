@@ -72,7 +72,7 @@ function Meta({ item }: { item: Item }) {
     if (item.rating) bits.push(<Stars key="r" value={item.rating} />)
   } else if (item.type === 'study') {
     if (item.subject) bits.push(<span key="s">{item.subject}</span>)
-    bits.push(<span key="n">{item.flashcards.length} cards</span>)
+    bits.push(<span key="n">{item.flashcards.length} card{item.flashcards.length === 1 ? "" : "s"}</span>)
   } else if (item.type === 'plan') {
     bits.push(<span key="s">{statusLabel(item)}</span>)
     if (item.deadline) bits.push(<span key="d">By {item.deadline}</span>)

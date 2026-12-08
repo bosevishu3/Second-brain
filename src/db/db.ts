@@ -19,5 +19,12 @@ db.version(1).stores({
   photos: 'id, itemId',
 })
 
+// Version 2 (Stage 3): adds an index on `dailyDate` so today's daily note is found instantly.
+// No .upgrade() needed: existing items simply don't have a dailyDate, so nothing to convert.
+db.version(2).stores({
+  items: 'id, type, createdAt, updatedAt, *tags, dailyDate',
+  photos: 'id, itemId',
+})
+
 /** Bump this whenever you add a db.version() above. Saved in exports. */
-export const DB_VERSION = 1
+export const DB_VERSION = 2

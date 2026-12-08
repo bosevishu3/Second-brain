@@ -21,6 +21,7 @@ export const PRICE_LABELS = ['₹', '₹₹', '₹₹₹', '₹₹₹₹']
 /** Rough plain-text version of markdown, for one-line previews in lists. */
 export function plainSnippet(md: string): string {
   return md
+    .replace(/\[\[([^\]]*)\]\]/g, '$1') // [[Title]] -> Title
     .replace(/[#>*_`~]+/g, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\s+/g, ' ')

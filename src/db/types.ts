@@ -30,6 +30,8 @@ export interface BaseItem {
 
 export interface ThoughtItem extends BaseItem {
   type: 'thought'
+  /** Set only on daily notes: the day this note belongs to, 'YYYY-MM-DD'. */
+  dailyDate?: string
 }
 
 export type Priority = 'low' | 'med' | 'high'
