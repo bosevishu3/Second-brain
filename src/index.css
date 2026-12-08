@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+
+/* Colours come from CSS variables so the theme can switch (dark is default). */
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+}
+
+:root {
+  --bg: #0b0f17;
+  --surface: #151b26;
+  --surface-2: #1e2633;
+  --line: #2a3443;
+  --fg: #e7ebf2;
+  --muted: #8e99ab;
+  --accent: #8b7cf6;
+  --accent-fg: #ffffff;
+  --danger: #f2706b;
+  color-scheme: dark;
+}
+
+:root.light {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef0f6;
+  --line: #d9dde7;
+  --fg: #151a23;
+  --muted: #5e6878;
+  --accent: #6a58e8;
+  --accent-fg: #ffffff;
+  --danger: #c9423c;
+  color-scheme: light;
+}
+
+html,
+body {
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* Shared input look */
+@utility field {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  padding: 0.6rem 0.8rem;
+  color: var(--fg);
+  font-size: 16px; /* 16px stops phones zooming in when you tap a field */
+  &:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+}
+
+.markdown :where(h1, h2, h3) { font-weight: 700; margin: 0.8em 0 0.3em; }
+.markdown h1 { font-size: 1.35em; }
+.markdown h2 { font-size: 1.2em; }
+.markdown p, .markdown ul, .markdown ol, .markdown blockquote, .markdown pre { margin: 0.5em 0; }
+.markdown ul { list-style: disc; padding-left: 1.3em; }
+.markdown ol { list-style: decimal; padding-left: 1.3em; }
+.markdown a { color: var(--accent); text-decoration: underline; }
+.markdown code { background: var(--surface-2); padding: 0.1em 0.3em; border-radius: 0.3em; }
+.markdown pre { background: var(--surface-2); padding: 0.7em; border-radius: 0.5em; overflow-x: auto; }
+.markdown blockquote { border-left: 3px solid var(--line); padding-left: 0.8em; color: var(--muted); }
