@@ -6,6 +6,10 @@ import { useAutosave } from '../lib/useAutosave'
 import BodyEditor from './BodyEditor'
 import PlaceFields from './fields/PlaceFields'
 import TaskFields from './fields/TaskFields'
+import MusicFields from './fields/MusicFields'
+import BookFields from './fields/BookFields'
+import StudyFields from './fields/StudyFields'
+import PlanFields from './fields/PlanFields'
 
 export default function ItemEditor({ initial }: { initial: Item }) {
   const navigate = useNavigate()
@@ -58,6 +62,10 @@ export default function ItemEditor({ initial }: { initial: Item }) {
 
       {draft.type === 'task' && <TaskFields item={draft} update={update} />}
       {draft.type === 'place' && <PlaceFields item={draft} update={update} />}
+      {draft.type === 'music' && <MusicFields item={draft} update={update} />}
+      {draft.type === 'book' && <BookFields item={draft} update={update} />}
+      {draft.type === 'study' && <StudyFields item={draft} update={update} />}
+      {draft.type === 'plan' && <PlanFields item={draft} update={update} />}
 
       <BodyEditor value={draft.body} onChange={(body) => update({ body })} />
 

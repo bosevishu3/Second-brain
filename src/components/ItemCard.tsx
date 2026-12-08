@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { patchItem } from '../db/items'
 import { ITEM_TYPES, type Item } from '../db/types'
+import { statusLabel } from '../db/meta'
 import { formatDate, plainSnippet, PRICE_LABELS, todayISO } from '../lib/format'
 import PhotoThumb from './PhotoThumb'
 import Stars from './Stars'
@@ -63,6 +64,17 @@ function Meta({ item }: { item: Item }) {
     if (item.rating) bits.push(<Stars key="r" value={item.rating} />)
     bits.push(<span key="c" className="capitalize">{item.category}</span>)
     if (item.priceLevel) bits.push(<span key="pr">{PRICE_LABELS[item.priceLevel - 1]}</span>)
+  } else if (item.type === 'music' || item.type === 'book') {
+    const who = item.type === 'music' ? item.artist : item.author
+    if (who) bits.push(<span key="w">{who}</span>)
+    bits.push(<span key="s">{statusLabel(item)}</span>)
+    if (item.rating) bits.push(<Stars key="r" value={item.rating} />)
+  } else if (item.type === 'study') {
+    if (item.subject) bits.push(<span key="s">{item.subject}</span>)
+    bits.push(<span key="n">{item.flashcards.length} cards</span>)
+  } else if (item.type === 'plan') {
+    bits.push(<span key="s">{statusLabel(item)}</span>)
+    if (item.deadline) bits.push(<span key="d">By {item.deadline}</span>)
   }
   bits.push(<span key="d">{formatDate(item.createdAt)}</span>)
   return <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted">{bits}</p>

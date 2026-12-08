@@ -2,12 +2,16 @@
 // Every entry is an "Item". All Items share BaseItem's fields,
 // and each type adds a few of its own.
 
-export type ItemType = 'thought' | 'task' | 'place'
+export type ItemType = 'thought' | 'task' | 'place' | 'music' | 'book' | 'study' | 'plan'
 
 export const ITEM_TYPES: { type: ItemType; label: string; icon: string }[] = [
   { type: 'thought', label: 'Thought', icon: '💭' },
   { type: 'task', label: 'Task', icon: '✅' },
   { type: 'place', label: 'Place', icon: '📍' },
+  { type: 'music', label: 'Music', icon: '🎵' },
+  { type: 'book', label: 'Book', icon: '📖' },
+  { type: 'study', label: 'Study', icon: '🧠' },
+  { type: 'plan', label: 'Plan', icon: '🎯' },
 ]
 
 export interface BaseItem {
@@ -54,7 +58,51 @@ export interface PlaceItem extends BaseItem {
   withWhom?: string
 }
 
-export type Item = ThoughtItem | TaskItem | PlaceItem
+export interface MusicItem extends BaseItem {
+  type: 'music'
+  artist: string
+  kind: 'song' | 'album' | 'artist'
+  recommendedBy?: string
+  link?: string
+  status: 'to-listen' | 'listened' | 'favourite'
+  rating?: number // 1–5
+  mood?: string
+}
+
+export interface BookItem extends BaseItem {
+  type: 'book'
+  author: string
+  status: 'to-read' | 'reading' | 'done' | 'dropped'
+  rating?: number // 1–5
+  startedOn?: string // 'YYYY-MM-DD'
+  finishedOn?: string
+  highlights: string[]
+}
+
+/** One flashcard. nextReview/interval/ease are for spaced repetition (Stage 4). */
+export interface Flashcard {
+  q: string
+  a: string
+  nextReview: string // 'YYYY-MM-DD'
+  interval: number // days until the next review
+  ease: number // how "easy" the card is; 2.5 is the usual starting value
+}
+
+export interface StudyItem extends BaseItem {
+  type: 'study'
+  subject: string
+  source?: string
+  flashcards: Flashcard[]
+}
+
+export interface PlanItem extends BaseItem {
+  type: 'plan'
+  goal: string
+  deadline?: string // 'YYYY-MM-DD'
+  status: 'idea' | 'active' | 'done'
+}
+
+export type Item = ThoughtItem | TaskItem | PlaceItem | MusicItem | BookItem | StudyItem | PlanItem
 
 /** A compressed photo, stored as a Blob in IndexedDB. */
 export interface Photo {

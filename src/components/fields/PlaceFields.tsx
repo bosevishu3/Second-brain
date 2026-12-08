@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import type { Item, PlaceCategory, PlaceItem } from '../../db/types'
-import { PRICE_LABELS, todayISO } from '../../lib/format'
+import { PRICE_LABELS } from '../../lib/format'
 import PhotoGallery from '../PhotoGallery'
 import Stars from '../Stars'
-import Field, { Segmented } from './Field'
+import Field, { Card, DateInput, Segmented } from './Field'
 import ListInput from './ListInput'
 
 type Update = (c: Partial<Item>, immediate?: boolean) => void
 
 export default function PlaceFields({ item, update }: { item: PlaceItem; update: Update }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3">
+    <Card>
       <PhotoGallery itemId={item.id} photos={item.photos} onChange={(photos) => update({ photos }, true)} />
 
       <Field label="Category" group>
@@ -29,17 +29,7 @@ export default function PlaceFields({ item, update }: { item: PlaceItem; update:
       <LocationField item={item} update={update} />
 
       <Field label="Visited on" group>
-        <div className="flex gap-2">
-          <input
-            type="date"
-            value={item.visitedOn ?? ''}
-            onChange={(e) => update({ visitedOn: e.target.value || undefined })}
-            className="field"
-          />
-          <button type="button" onClick={() => update({ visitedOn: todayISO() })} className="min-h-11 shrink-0 rounded-xl bg-surface-2 px-3 text-sm">
-            Today
-          </button>
-        </div>
+        <DateInput value={item.visitedOn} onChange={(visitedOn) => update({ visitedOn })} />
       </Field>
 
       <div>
@@ -85,7 +75,7 @@ export default function PlaceFields({ item, update }: { item: PlaceItem; update:
           className="field"
         />
       </Field>
-    </div>
+    </Card>
   )
 }
 

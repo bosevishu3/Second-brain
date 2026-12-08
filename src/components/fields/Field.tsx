@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { todayISO } from '../../lib/format'
 
 /**
  * A label above a form control. Use `group` for rows of buttons: a <label>
@@ -37,6 +38,33 @@ export function Segmented<T extends string | number>({
           {o.label}
         </button>
       ))}
+    </div>
+  )
+}
+
+/** The bordered box that holds a type's fields. */
+export function Card({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3">{children}</div>
+}
+
+/** A date picker with a "Today" shortcut. Empty = no date. */
+export function DateInput({
+  value,
+  onChange,
+  withToday = true,
+}: {
+  value: string | undefined
+  onChange: (v: string | undefined) => void
+  withToday?: boolean
+}) {
+  return (
+    <div className="flex gap-2">
+      <input type="date" value={value ?? ''} onChange={(e) => onChange(e.target.value || undefined)} className="field" />
+      {withToday && (
+        <button type="button" onClick={() => onChange(todayISO())} className="min-h-11 shrink-0 rounded-xl bg-surface-2 px-3 text-sm">
+          Today
+        </button>
+      )}
     </div>
   )
 }
