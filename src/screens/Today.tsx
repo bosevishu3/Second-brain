@@ -1,0 +1,63 @@
+import type { ReactNode } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../db/db'
+import ItemList from '../components/ItemList'
+import { todayISO } from '../lib/format'
+import { dueCards, todayBuckets } from '../lib/today'
+
+/** What needs attention today: overdue and due tasks, study cards due, pinned items. */
+export default function Today() {
+  const today = todayISO()
+  const b = useLiveQuery(async () => todayBuckets(await db.items.toArray(), today), [today])
+  const heading = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
+
+  if (!b) return null
+  const nothing = !b.overdue.length && !b.dueToday.length && !b.study.length && !b.pinned.length
+  return (
+    <>
+      <header className="mb-4">
+        <h1 className="text-2xl font-bold">Today</h1>
+        <p className="text-sm text-muted">{heading}</p>
+      </header>
+
+      <div className="flex flex-col gap-5">
+        <Section title="⚠️ Overdue" count={b.overdue.length} tone="text-danger">
+          <ItemList items={b.overdue} empty={null} />
+        </Section>
+        <Section title="📅 Due today" count={b.dueToday.length}>
+          <ItemList items={b.dueToday} empty={null} />
+        </Section>
+        <Section title="🧠 Cards to review" count={b.study.length}>
+          <ItemList
+            items={b.study}
+            empty={null}
+            action={(item) => item.type === 'study' && <span className="px-2 text-sm text-accent">{dueCards(item, today)} due</span>}
+          />
+        </Section>
+        <Section title="📌 Pinned" count={b.pinned.length}>
+          <ItemList items={b.pinned} empty={null} />
+        </Section>
+
+        {nothing && (
+          <div className="py-10 text-center text-muted">
+            <p className="text-4xl">✨</p>
+            <p className="mt-2">All clear for today.</p>
+            <p className="text-sm">Tasks with a due date, study cards and pinned items show up here.</p>
+          </div>
+        )}
+      </div>
+    </>
+  )
+}
+
+function Section({ title, count, tone = '', children }: { title: string; count: number; tone?: string; children: ReactNode }) {
+  if (!count) return null
+  return (
+    <section>
+      <h2 className={`mb-2 text-sm font-semibold ${tone || 'text-muted'}`}>
+        {title} <span className="font-normal">({count})</span>
+      </h2>
+      {children}
+    </section>
+  )
+}

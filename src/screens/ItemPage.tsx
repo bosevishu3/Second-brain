@@ -19,7 +19,7 @@ export default function ItemPage() {
     return (
       <div className="py-16 text-center text-muted">
         <p>This item doesn't exist (maybe it was deleted).</p>
-        <button onClick={() => navigate('/')} className="mt-4 min-h-11 rounded-xl bg-surface-2 px-4 text-fg">
+        <button onClick={() => navigate('/inbox')} className="mt-4 min-h-11 rounded-xl bg-surface-2 px-4 text-fg">
           Go to Inbox
         </button>
       </div>
