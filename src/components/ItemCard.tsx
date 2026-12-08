@@ -6,6 +6,7 @@ import { statusLabel } from '../db/meta'
 import { formatDate, plainSnippet, PRICE_LABELS, todayISO } from '../lib/format'
 import PhotoThumb from './PhotoThumb'
 import Stars from './Stars'
+import { PlanName, PlanProgress } from './PlanBits'
 
 /** One row in a list. Tapping it opens the item. `action` adds a button on the right. */
 export default function ItemCard({ item, action }: { item: Item; action?: ReactNode }) {
@@ -61,6 +62,7 @@ function Meta({ item }: { item: Item }) {
       bits.push(<span key="due" className={overdue ? 'text-danger' : ''}>Due {item.due}</span>)
     }
     if (item.priority === 'high') bits.push(<span key="p" className="text-danger">High</span>)
+    if (item.projectId) bits.push(<PlanName key="plan" id={item.projectId} />)
   } else if (item.type === 'place') {
     if (item.rating) bits.push(<Stars key="r" value={item.rating} />)
     bits.push(<span key="c" className="capitalize">{item.category}</span>)
@@ -76,6 +78,7 @@ function Meta({ item }: { item: Item }) {
   } else if (item.type === 'plan') {
     bits.push(<span key="s">{statusLabel(item)}</span>)
     if (item.deadline) bits.push(<span key="d">By {item.deadline}</span>)
+    bits.push(<PlanProgress key="prog" id={item.id} />)
   }
   bits.push(<span key="d">{formatDate(item.createdAt)}</span>)
   for (const t of item.tags.slice(0, 3)) bits.push(<span key={`t-${t}`} className="text-accent">#{t}</span>)

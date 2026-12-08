@@ -1,5 +1,6 @@
 import type { Item, Priority, TaskItem } from '../../db/types'
 import Field, { Card, DateInput, Segmented } from './Field'
+import PlanPicker from './PlanPicker'
 
 export default function TaskFields({ item, update }: { item: TaskItem; update: (c: Partial<Item>) => void }) {
   return (
@@ -27,6 +28,7 @@ export default function TaskFields({ item, update }: { item: TaskItem; update: (
           ]}
         />
       </Field>
+      <PlanPicker value={item.projectId} onChange={(projectId) => update({ projectId })} />
     </Card>
   )
 }

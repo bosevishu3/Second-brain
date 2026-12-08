@@ -1,6 +1,7 @@
 import type { Item, PlanItem } from '../../db/types'
 import { STATUS_OPTIONS } from '../../db/meta'
 import Field, { Card, DateInput, Segmented } from './Field'
+import PlanTasks from '../PlanTasks'
 
 export default function PlanFields({ item, update }: { item: PlanItem; update: (c: Partial<Item>) => void }) {
   return (
@@ -23,6 +24,7 @@ export default function PlanFields({ item, update }: { item: PlanItem; update: (
           options={STATUS_OPTIONS.plan!}
         />
       </Field>
+      <PlanTasks planId={item.id} />
     </Card>
   )
 }

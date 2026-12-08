@@ -49,12 +49,23 @@ export async function patchItem(id: string, changes: Partial<BaseItem> & Record<
   await db.items.update(id, { ...changes, updatedAt: Date.now() } as never)
 }
 
-/** Deletes an item and all of its photos. */
+/** Deletes an item and all of its photos. Tasks of a deleted Plan are kept, just unlinked. */
 export async function deleteItem(id: string) {
   await db.transaction('rw', db.items, db.photos, async () => {
     await db.photos.where('itemId').equals(id).delete()
+    await db.items
+      .filter((i) => i.type === 'task' && i.projectId === id)
+      .modify((t) => {
+        delete (t as { projectId?: string }).projectId
+      })
     await db.items.delete(id)
   })
+}
+
+/** Tasks that belong to a Plan. */
+export async function tasksOfPlan(planId: string) {
+  const all = await db.items.filter((i) => i.type === 'task' && i.projectId === planId).toArray()
+  return all.filter((t) => t.type === 'task').sort((a, b) => Number(a.done) - Number(b.done) || a.createdAt - b.createdAt)
 }
 
 /** Turns the first line of quick-capture text into a title, the rest into the body. */
