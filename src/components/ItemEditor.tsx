@@ -4,6 +4,7 @@ import { ITEM_TYPES, type Item, type ItemType } from '../db/types'
 import { formatDate } from '../lib/format'
 import { useAutosave } from '../lib/useAutosave'
 import BodyEditor from './BodyEditor'
+import TagInput from './TagInput'
 import PlaceFields from './fields/PlaceFields'
 import TaskFields from './fields/TaskFields'
 import MusicFields from './fields/MusicFields'
@@ -59,6 +60,7 @@ export default function ItemEditor({ initial }: { initial: Item }) {
         placeholder="Title"
         className="w-full bg-transparent text-2xl font-bold outline-none placeholder:text-muted"
       />
+      <TagInput tags={draft.tags} onChange={(tags) => update({ tags })} />
 
       {draft.type === 'task' && <TaskFields item={draft} update={update} />}
       {draft.type === 'place' && <PlaceFields item={draft} update={update} />}

@@ -77,5 +77,7 @@ function Meta({ item }: { item: Item }) {
     if (item.deadline) bits.push(<span key="d">By {item.deadline}</span>)
   }
   bits.push(<span key="d">{formatDate(item.createdAt)}</span>)
+  for (const t of item.tags.slice(0, 3)) bits.push(<span key={`t-${t}`} className="text-accent">#{t}</span>)
+  if (item.tags.length > 3) bits.push(<span key="t+">+{item.tags.length - 3}</span>)
   return <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted">{bits}</p>
 }
