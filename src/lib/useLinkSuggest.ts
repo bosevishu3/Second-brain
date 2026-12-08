@@ -35,7 +35,8 @@ export function useLinkSuggest(excludeId?: string) {
     const start = caret - (query?.length ?? 0)
     let after = value.slice(caret)
     if (after.startsWith(']]')) after = after.slice(2) // don't double up the closing brackets
-    const inserted = `${title}]]`
+    // add a space after the link so you can keep typing (unless one is already there)
+    const inserted = `${title}]]` + (/^\s/.test(after) ? '' : ' ')
     setQuery(null)
     return { value: value.slice(0, start) + inserted + after, caret: start + inserted.length }
   }

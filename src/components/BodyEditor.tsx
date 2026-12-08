@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useLinkSuggest } from '../lib/useLinkSuggest'
 import MarkdownView from './MarkdownView'
 
@@ -18,16 +18,23 @@ export default function BodyEditor({
   const [preview, setPreview] = useState(() => value.trim().length > 0)
   const ref = useRef<HTMLTextAreaElement>(null)
   const links = useLinkSuggest(itemId)
+  const pendingCaret = useRef<number | null>(null)
+
+  // Runs right after React puts the new text in the textarea, before you can type again,
+  // so the cursor lands just after the inserted link (not at the end of the text).
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (el && pendingCaret.current !== null) {
+      el.setSelectionRange(pendingCaret.current, pendingCaret.current)
+      pendingCaret.current = null
+    }
+  }, [value])
 
   function pick(title: string) {
     const el = ref.current!
     const next = links.apply(el.value, el.selectionStart, title)
+    pendingCaret.current = next.caret
     onChange(next.value)
-    // put the cursor after the inserted link once React has updated the textarea
-    requestAnimationFrame(() => {
-      el.focus()
-      el.setSelectionRange(next.caret, next.caret)
-    })
   }
 
   return (
