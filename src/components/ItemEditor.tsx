@@ -5,6 +5,7 @@ import { formatDate } from '../lib/format'
 import { useAutosave } from '../lib/useAutosave'
 import BodyEditor from './BodyEditor'
 import TagInput from './TagInput'
+import Backlinks from './Backlinks'
 import PlaceFields from './fields/PlaceFields'
 import TaskFields from './fields/TaskFields'
 import MusicFields from './fields/MusicFields'
@@ -70,6 +71,8 @@ export default function ItemEditor({ initial }: { initial: Item }) {
       {draft.type === 'plan' && <PlanFields item={draft} update={update} />}
 
       <BodyEditor value={draft.body} onChange={(body) => update({ body })} itemId={draft.id} />
+
+      <Backlinks id={draft.id} title={draft.title} />
 
       {draft.inbox && (
         <button

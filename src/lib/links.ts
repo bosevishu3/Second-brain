@@ -26,3 +26,9 @@ export function wikiLinksToMarkdown(body: string): string {
     )
     .join('')
 }
+
+/** Replaces every [[oldTitle]] (any case) with [[newTitle]] in some notes. */
+export function renameLinks(body: string, oldTitle: string, newTitle: string): string {
+  const old = normTitle(oldTitle)
+  return body.replace(LINK, (m, t: string) => (normTitle(t) === old ? `[[${newTitle.trim()}]]` : m))
+}
