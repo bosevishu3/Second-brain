@@ -6,6 +6,7 @@ import DailyNoteCard from '../components/DailyNoteCard'
 import ItemList from '../components/ItemList'
 import HabitRow from '../components/HabitRow'
 import XpBar from '../components/XpBar'
+import SyncPill from '../components/SyncPill'
 import { todayISO } from '../lib/format'
 import { dueCards, todayBuckets } from '../lib/today'
 import type { HabitItem } from '../db/types'
@@ -23,6 +24,7 @@ export default function Today() {
       <header className="mb-4">
         <h1 className="text-2xl font-bold">Today</h1>
         <p className="text-sm text-muted">{heading}</p>
+        <SyncPill />
       </header>
 
       <div className="flex flex-col gap-5">

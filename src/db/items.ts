@@ -2,6 +2,7 @@ import { db } from './db'
 import { newId } from '../lib/id'
 import type { BaseItem, Item, ItemType, TaskItem } from './types'
 import { award, unaward } from './xp'
+import { addTombstones } from './tombstones'
 import { dailyEvent, habitEvent, taskEvent } from '../lib/xp'
 import { isoDate } from '../lib/format'
 
@@ -71,14 +72,17 @@ export async function patchItem(id: string, changes: Partial<BaseItem> & Record<
 /** Deletes an item and all of its photos. Tasks of a deleted Plan are kept, just unlinked. */
 export async function deleteItem(id: string) {
   // (XP already earned from this item is kept)
-  await db.transaction('rw', db.items, db.photos, async () => {
-    await db.photos.where('itemId').equals(id).delete()
+  await db.transaction('rw', [db.items, db.photos, db.tombstones], async () => {
+    const photoIds = (await db.photos.where('itemId').equals(id).primaryKeys()) as string[]
+    await db.photos.bulkDelete(photoIds)
     await db.items
       .filter((i) => i.type === 'task' && i.projectId === id)
       .modify((t) => {
         delete (t as { projectId?: string }).projectId
+        t.updatedAt = Date.now() // so sync knows the task changed
       })
     await db.items.delete(id)
+    await addTombstones([`item:${id}`, ...photoIds.map((p) => `photo:${p}`)])
   })
 }
 
@@ -113,7 +117,7 @@ export async function getOrCreateDailyNote(date: string): Promise<string> {
 
 /** Ticks a habit off for a day, or un-ticks it if it was already ticked. Returns true if now ticked. */
 export async function toggleCheckin(id: string, date: string): Promise<boolean> {
-  return db.transaction('rw', db.items, db.events, async () => {
+  return db.transaction('rw', [db.items, db.events, db.tombstones], async () => {
     const habit = await db.items.get(id)
     if (habit?.type !== 'habit') return false
     const has = habit.checkins.includes(date)
@@ -122,5 +126,13 @@ export async function toggleCheckin(id: string, date: string): Promise<boolean> 
     if (has) await unaward(habitEvent(id, date).id)
     else await award(habitEvent(id, date))
     return !has
+  })
+}
+
+/** Removes one photo from the database (the item's photo list is updated by the caller). */
+export async function removePhoto(photoId: string) {
+  await db.transaction('rw', db.photos, db.tombstones, async () => {
+    await db.photos.delete(photoId)
+    await addTombstones([`photo:${photoId}`])
   })
 }

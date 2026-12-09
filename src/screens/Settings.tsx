@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import ScreenTitle from '../components/ScreenTitle'
+import SyncSection from '../components/SyncSection'
 import { downloadBlob, exportZip, readBackup, restoreBackup } from '../lib/backup'
 import { formatBytes } from '../lib/format'
 import { requestPersistentStorage } from '../lib/persist'
@@ -12,6 +13,7 @@ export default function Settings() {
     <>
       <ScreenTitle>Settings</ScreenTitle>
       <div className="flex flex-col gap-4">
+        <SyncSection />
         <BackupSection />
         <StorageSection />
         <ThemeSection />
@@ -75,7 +77,7 @@ function BackupSection() {
   return (
     <Card title="Backup">
       <p className="mb-3 text-sm text-muted">
-        Everything lives only on this phone. Export a backup now and then and keep it somewhere safe (e.g. Google Drive).
+        A ZIP of everything (items, photos, XP). Good as an extra safety copy, with or without Drive sync.
       </p>
       <div className="flex flex-col gap-2">
         <button onClick={doExport} disabled={busy} className={btn}>

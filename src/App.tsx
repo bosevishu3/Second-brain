@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import XpToast from './components/XpToast'
+import { useAutoSync } from './sync/useAutoSync'
 import Inbox from './screens/Inbox'
 import Today from './screens/Today'
 import Library from './screens/Library'
@@ -14,6 +15,7 @@ import Review from './screens/Review'
 const MapScreen = lazy(() => import('./screens/MapScreen'))
 
 export default function App() {
+  useAutoSync()
   return (
     <>
       <XpToast />
