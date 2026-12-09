@@ -15,7 +15,8 @@ time, and tell me how to test each change on my phone.
 - Styling: Tailwind CSS, mobile-first, dark theme by default
 - Routing: React Router
 - Deploy: GitHub Pages via a GitHub Actions workflow
-- No backend and no login for now
+- No backend. Optional "Sign in with Google" only for Drive sync (Stage 5): the app talks
+  straight to the user's Google Drive app-data folder (scope `drive.appdata`). Setup: `docs/google-drive-sync.md`
 
 ## Core idea: one "Item" with types
 Every entry is an Item, and every Item shares these fields:
@@ -70,7 +71,12 @@ type (Thought is the default) and save in one or two taps.
 - [x] Stage 1 (Foundation) done
 - [x] Stage 2 (All types, tags, filters, search) done
 - [x] Stage 3 (links, backlinks, Today, daily note) done
-- [x] Stage 4 (map, flashcard review, Plans↔Tasks, Habits, XP/streak) built — waiting for review before Stage 5
-- DB is at Dexie version 3 (v2: `dailyDate` index; v3: `events` table = XP log, backfilled on upgrade)
+- [x] Stage 4 (map, flashcard review, Plans↔Tasks, Habits, XP/streak) done
+- [x] Stage 5a (Google Drive sync) built — waiting for review. AI features (Claude API) skipped for now.
+- DB is at Dexie version 4 (v2: `dailyDate` index; v3: `events` table = XP log, backfilled on upgrade;
+  v4: `tombstones` table = deletions, so sync doesn't bring deleted things back)
+- Sync: Drive holds `sync.json` (items, events, photo info, tombstones) + `photo-<id>.jpg` files.
+  Merge (`src/sync/merge.ts`): newest `updatedAt` wins; a tombstone wins only if newer than the last edit.
+  Any code that deletes an item/photo/XP event must also add a tombstone.
 - XP: task 10 (high 15), habit 5, daily note 5, card review 2; 100 XP per level
 - Note: Items also have an `inbox` (bool) field: true until sorted out of the Inbox
