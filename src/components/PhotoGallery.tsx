@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { db } from '../db/db'
+import { removePhoto } from '../db/items'
 import { compressImage } from '../lib/compressImage'
 import { newId } from '../lib/id'
 import { usePhotoUrl } from '../lib/usePhotoUrl'
@@ -41,7 +42,7 @@ export default function PhotoGallery({
     if (!confirm('Remove this photo?')) return
     setViewing(undefined)
     onChange(photos.filter((p) => p !== id))
-    await db.photos.delete(id)
+    await removePhoto(id)
   }
 
   return (

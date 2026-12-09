@@ -135,4 +135,15 @@ export interface XpEvent {
   kind: 'task' | 'habit' | 'daily' | 'review'
   xp: number
   itemId: string
+  /** when it was earned (ms) — lets sync tell "earned again" from "taken back". Old events: missing. */
+  at?: number
+}
+
+/**
+ * A note that something was deleted on purpose, so syncing doesn't bring it back.
+ * key = "item:<id>", "photo:<id>" or "event:<id>".
+ */
+export interface Tombstone {
+  key: string
+  deletedAt: number // ms
 }

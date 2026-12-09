@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Item, Photo, XpEvent } from './types'
+import type { Item, Photo, Tombstone, XpEvent } from './types'
 import { backfillEvents } from '../lib/xp'
 
 // The database. IndexedDB lives inside the browser on the phone.
@@ -11,6 +11,7 @@ export const db = new Dexie('second-brain') as Dexie & {
   items: EntityTable<Item, 'id'>
   photos: EntityTable<Photo, 'id'>
   events: EntityTable<XpEvent, 'id'>
+  tombstones: EntityTable<Tombstone, 'key'>
 }
 
 // Version 1 (Stage 1). Only the fields listed here are indexed (searchable
@@ -41,5 +42,14 @@ db.version(3)
     await tx.table('events').bulkPut(backfillEvents(items))
   })
 
+// Version 4 (Stage 5): adds `tombstones` — remembers deletions so Google Drive sync
+// doesn't bring deleted things back. Nothing to convert: there were no tombstones before.
+db.version(4).stores({
+  items: 'id, type, createdAt, updatedAt, *tags, dailyDate',
+  photos: 'id, itemId',
+  events: 'id, date',
+  tombstones: 'key',
+})
+
 /** Bump this whenever you add a db.version() above. Saved in exports. */
-export const DB_VERSION = 3
+export const DB_VERSION = 4
