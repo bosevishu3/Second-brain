@@ -31,8 +31,20 @@ declare global {
 export function getClientId(): string {
   return localStorage.getItem(CLIENT_ID_KEY) || import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
 }
+/**
+ * Checks a pasted client ID looks right: digits, a dash, letters/digits, then
+ * ".apps.googleusercontent.com". Returns a message explaining what's wrong, or null if OK.
+ */
+export function checkClientId(raw: string): string | null {
+  const id = raw.replace(/\s+/g, '') // phones sometimes add spaces or line breaks when pasting
+  if (/^GOCSPX-/i.test(id)) return "That's the Client secret. Copy the Client ID instead (it ends in .apps.googleusercontent.com)."
+  if (!id.endsWith('.apps.googleusercontent.com')) return 'It should end with .apps.googleusercontent.com. It looks cut off. Use the copy icon next to Client ID.'
+  if (!/^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(id)) return 'That doesn\'t look like a full client ID. It should start with digits and a dash, e.g. 1234567890-abc….apps.googleusercontent.com'
+  return null
+}
+
 export function setClientId(id: string) {
-  if (id.trim()) localStorage.setItem(CLIENT_ID_KEY, id.trim())
+  if (id.trim()) localStorage.setItem(CLIENT_ID_KEY, id.replace(/\s+/g, ''))
   else localStorage.removeItem(CLIENT_ID_KEY)
 }
 
@@ -91,7 +103,7 @@ export async function signIn(): Promise<string> {
         localStorage.setItem(CONNECTED_KEY, '1')
         resolve(r.access_token)
       },
-      error_callback: (e) => reject(new Error(e.type === 'popup_closed' ? 'Sign-in window was closed.' : `Google sign-in failed: ${e.message ?? e.type}`)),
+      error_callback: (e) => reject(new Error(e.type === 'popup_closed' ? 'Sign-in window was closed. If Google showed an error (like "invalid_client"), check your client ID: tap "Change client ID".' : `Google sign-in failed: ${e.message ?? e.type}`)),
     })
     // First time: show the permission screen. After that: skip it if Google allows.
     client.requestAccessToken({ prompt: isConnected() ? '' : 'consent' })

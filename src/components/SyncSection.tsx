@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { timeAgo } from '../lib/format'
-import { disconnect, getClientId, isConnected, setClientId } from '../sync/googleAuth'
+import { checkClientId, disconnect, getClientId, isConnected, setClientId } from '../sync/googleAuth'
 import { setSyncState, useSyncState } from '../sync/status'
 import { connectDrive, runSync } from '../sync/sync'
 
@@ -12,12 +12,18 @@ export default function SyncSection() {
   const s = useSyncState()
   const [clientId, setId] = useState(getClientId)
   const [editingId, setEditingId] = useState(!getClientId())
+  const [idProblem, setIdProblem] = useState<string | null>(null)
   const connected = isConnected() && s.kind !== 'off'
   const busy = s.kind === 'syncing'
 
   function saveClientId() {
+    const problem = checkClientId(clientId)
+    setIdProblem(problem)
+    if (problem) return
     setClientId(clientId)
-    setEditingId(!clientId.trim())
+    setId(getClientId())
+    setEditingId(false)
+    setSyncState({ kind: 'off' }) // clear any old error from a wrong ID
   }
 
   function turnOff() {
@@ -47,6 +53,7 @@ export default function SyncSection() {
               className="field text-sm"
             />
           </label>
+          {idProblem && <p className="mt-2 text-sm text-danger">{idProblem}</p>}
           <button onClick={saveClientId} disabled={!clientId.trim()} className={`${btn} mt-2`}>
             Save client ID
           </button>
@@ -59,7 +66,8 @@ export default function SyncSection() {
           <button onClick={connectDrive} disabled={busy} className={`${btn} border-accent bg-accent font-semibold text-accent-fg`}>
             Connect Google Drive
           </button>
-          <button onClick={() => setEditingId(true)} className="mt-2 min-h-11 text-xs text-muted underline">
+          <p className="mt-2 text-xs break-all text-muted">Client ID: {getClientId()}</p>
+          <button onClick={() => setEditingId(true)} className="min-h-11 text-sm text-accent underline">
             Change client ID
           </button>
         </>
