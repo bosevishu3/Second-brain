@@ -7,6 +7,10 @@ import { applyTheme, getTheme } from './lib/theme'
 import './index.css'
 
 applyTheme(getTheme())
+
+// After an app update, an old open copy may try to load a piece of code (e.g. the map)
+// that the new version replaced. Reloading picks up the new version instead of failing.
+window.addEventListener('vite:preloadError', () => window.location.reload())
 void requestPersistentStorage()
 
 createRoot(document.getElementById('root')!).render(
