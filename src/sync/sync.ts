@@ -17,6 +17,16 @@ interface SyncFile extends Snapshot {
 
 let running = false
 
+/** First-time setup from Settings: sign in to Google, then do a first sync. Must be called from a tap. */
+export async function connectDrive(): Promise<void> {
+  try {
+    await signIn()
+  } catch (e) {
+    return setSyncState({ kind: 'error', message: (e as Error).message })
+  }
+  await runSync(true)
+}
+
 /**
  * Syncs this phone with Google Drive.
  * `interactive` = started by a tap, so we may open Google's sign-in window if needed.

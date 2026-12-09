@@ -29,6 +29,9 @@ jobs:
         env:
           # The site lives at https://<user>.github.io/<repo-name>/
           BASE_PATH: /${{ github.event.repository.name }}/
+          # Google sign-in client ID for Drive sync (Settings → Secrets and variables → Actions → Variables).
+          # Optional: you can also paste it in the app's Settings screen instead.
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
